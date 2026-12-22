@@ -138,6 +138,10 @@ pytest -v
 - `tests/test_api.py` — the HTTP layer end to end (validation, status codes,
   matching across requests), with the unit of work overridden by a fake so the
   tests need no database.
+- `tests/test_integration_db.py` — the SQLAlchemy repositories, advisory lock,
+  and transaction boundary against a real PostgreSQL. These run inside the
+  container and skip automatically when no database is reachable, so the local
+  suite stays hermetic.
 
 The fakes live in `tests/fakes.py` and implement the same ports as the
 SQLAlchemy adapters, which is what lets the same use cases run in tests and in
