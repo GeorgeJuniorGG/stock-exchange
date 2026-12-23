@@ -230,6 +230,22 @@ def test_incoming_expired_order_trades_nothing(engine, book):
     assert resting.status is OrderStatus.OPEN
 
 
+def test_naive_expires_at_does_not_crash_matching(engine, book):
+    # A naive (timezone-less) expires_at must not raise when compared to the
+    # timezone-aware match clock. Here the naive instant is far in the future,
+    # so the order matches normally rather than being treated as expired.
+    naive_future = datetime(2999, 1, 1)  # no tzinfo on purpose
+    assert naive_future.tzinfo is None
+
+    ask = make_order(Side.ASK, "10", 1000, expires_at=naive_future)
+    submit(engine, book, ask)
+    bid = make_order(Side.BID, "10", 1000, expires_at=naive_future)
+    trades = submit(engine, book, bid)
+
+    assert len(trades) == 1
+    assert trades[0].price == Decimal("10")
+
+
 # --- Invariants ---------------------------------------------------------------
 
 

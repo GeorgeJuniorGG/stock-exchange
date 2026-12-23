@@ -19,7 +19,6 @@ from exchange.application.use_cases import (
     SubmitOrder,
 )
 from exchange.domain.enums import OrderStatus, Side
-
 from tests.fakes import FakeUnitOfWork
 
 FAR_FUTURE = datetime.now(timezone.utc) + timedelta(days=1)

@@ -15,7 +15,6 @@ from fastapi.testclient import TestClient
 
 from exchange.api import deps
 from exchange.api.main import create_app
-
 from tests.fakes import FakeUnitOfWork
 
 FAR_FUTURE = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
@@ -119,3 +118,13 @@ def test_unknown_field_rejected(client):
     payload["unexpected"] = "nope"
     resp = client.post("/orders", json=payload)
     assert resp.status_code == 422
+
+
+
+def test_naive_expires_at_is_accepted(client):
+    # A timezone-less expires_at is valid ISO 8601; it must be accepted and
+    # normalized, not cause a 500 when the engine compares instants.
+    payload = order_payload("ASK", "10", 1000, expires_at="2999-01-01T00:00:00")
+    resp = client.post("/orders", json=payload)
+    assert resp.status_code == 201
+    assert resp.json()["status"] == "OPEN"

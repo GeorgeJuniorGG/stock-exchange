@@ -57,7 +57,13 @@ class Order:
         return self.quantity - self.remaining_quantity
 
     def is_expired(self, now: datetime) -> bool:
-        return now >= self.expires_at
+        # Treat a naive expires_at as UTC so comparison never raises on mixed
+        # timezone awareness. The API normalizes input, but the domain stays
+        # self-protecting for any caller.
+        expires_at = self.expires_at
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        return now >= expires_at
 
     def is_open(self) -> bool:
         """Still eligible to match (has remaining quantity and not terminal)."""

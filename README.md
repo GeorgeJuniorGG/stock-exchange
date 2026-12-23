@@ -90,6 +90,10 @@ Submit body:
 
 Response: `201 { "order_id": "<uuid>", "status": "OPEN" }`.
 
+`expires_at` accepts ISO 8601 with or without a timezone; a naive value is
+interpreted as UTC. An order already past its expiry is accepted but trades
+nothing (lazy expiration).
+
 ## Running
 
 Requires Docker with Compose.

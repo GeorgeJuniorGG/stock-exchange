@@ -6,13 +6,14 @@ invoke the use case, map the result back. No business logic here.
 
 from __future__ import annotations
 
+from fastapi import APIRouter, Depends, HTTPException, status
+
 from exchange.application.dtos import OrderStatusView, SubmitOrderCommand
 from exchange.application.use_cases import (
     GetOrderStatus,
     OrderNotFoundError,
     SubmitOrder,
 )
-from fastapi import APIRouter, Depends, HTTPException, status
 
 from .deps import get_order_status, get_submit_order
 from .schemas import (

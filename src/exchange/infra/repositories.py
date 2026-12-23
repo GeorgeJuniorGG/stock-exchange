@@ -7,10 +7,11 @@ one place per entity so the mapping is not repeated across call sites.
 
 from __future__ import annotations
 
-from exchange.domain.enums import OrderStatus, Side
-from exchange.domain.models import Order, Trade
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
+from exchange.domain.enums import OrderStatus, Side
+from exchange.domain.models import Order, Trade
 
 from .orm import OrderRow, TradeRow
 

@@ -7,11 +7,12 @@ never leaks into the core.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
 from exchange.domain.enums import OrderStatus, Side
-from pydantic import BaseModel, ConfigDict, Field
 
 
 class SubmitOrderRequest(BaseModel):
@@ -26,6 +27,15 @@ class SubmitOrderRequest(BaseModel):
     price: Decimal = Field(gt=0, description="Limit price: max for a bid, min for an ask")
     quantity: int = Field(gt=0, description="Number of shares")
     expires_at: datetime = Field(description="Instant after which the order is no longer valid")
+
+    @field_validator("expires_at")
+    @classmethod
+    def _ensure_timezone(cls, value: datetime) -> datetime:
+        # Accept both naive and aware input; treat naive input as UTC so the
+        # domain can compare instants without raising on mixed awareness.
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value
 
 
 class SubmitOrderResponse(BaseModel):
