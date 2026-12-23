@@ -136,8 +136,19 @@ pytest -v
 ```
 
 - `tests/test_matching_engine.py` — the engine against every rule and worked
-  example in the spec (same price, no match, price gap, partial fills,
-  multi-seller sweep, chronological priority, price priority, expiration).
+  example in the spec. Each worked example from the brief maps to a named test:
+
+  | Spec example | Test |
+  |---|---|
+  | Same price: sell 1000@10, buy 1000@10 → both @10 | `test_same_price_full_execution` |
+  | No match: sell 1000@20, buy 1000@10 → none | `test_no_match_when_bid_below_ask` |
+  | Price gap: sell 1000@10, buy 1000@20 → both @10 | `test_price_gap_executes_at_ask_price` (and `_when_bid_rests_first`) |
+  | Partial: sell 1000, buy 500 → 500 traded | `test_partial_fill_seller_has_remainder` |
+  | Multi-seller: sell 500 + sell 500, buy 1500 → 500 each, 500 left | `test_buyer_sweeps_two_sellers_with_remainder` |
+  | Chronological: two sells 1000@10, buy 1000@10 → earliest fills | `test_chronological_priority_earliest_fills_first` |
+  | Required order fields + returned id | `test_order_carries_all_required_spec_fields` |
+
+  Plus price priority and both expiration cases.
 - `tests/test_use_cases.py` — the use cases over in-memory fakes.
 - `tests/test_api.py` — the HTTP layer end to end (validation, status codes,
   matching across requests), with the unit of work overridden by a fake so the

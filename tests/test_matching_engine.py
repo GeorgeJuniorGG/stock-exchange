@@ -66,6 +66,8 @@ def submit(engine, book, order):
 
 
 # --- Spec example: same price -------------------------------------------------
+# PDF: "A wants to sell 1000 AAPL stock at $10 / B wants to buy 1000 AAPL stock
+#       at $10 / A and B's orders both get executed at $10."
 
 
 def test_same_price_full_execution(engine, book):
@@ -85,6 +87,8 @@ def test_same_price_full_execution(engine, book):
 
 
 # --- Spec example: no match ---------------------------------------------------
+# PDF: "A wants to sell 1000 AAPL stock at $20 / B wants to buy 1000 AAPL stock
+#       at $10 / None of the orders are executed."
 
 
 def test_no_match_when_bid_below_ask(engine, book):
@@ -102,6 +106,8 @@ def test_no_match_when_bid_below_ask(engine, book):
 
 
 # --- Spec example: price gap -> executes at ask price -------------------------
+# PDF: "A wants to sell 1000 AAPL stock at $10 / B wants to buy 1000 AAPL stock
+#       at $20 / A and B's orders both get executed at $10."
 
 
 def test_price_gap_executes_at_ask_price(engine, book):
@@ -129,6 +135,8 @@ def test_price_gap_when_bid_rests_first(engine, book):
 
 
 # --- Spec example: partial fill (one maker, smaller taker) --------------------
+# PDF: "If A wants to sell 1000 and B wants to buy 500 with matching prices,
+#       A will sell 500 to B."
 
 
 def test_partial_fill_seller_has_remainder(engine, book):
@@ -147,6 +155,9 @@ def test_partial_fill_seller_has_remainder(engine, book):
 
 
 # --- Spec example: multiple sellers, one larger buyer -------------------------
+# PDF: "If A wants to sell 500, B wants to sell 500 and C wants to buy 1500 with
+#       matching prices, A and B will sell 500 each and C will have 500
+#       remaining to be bought."
 
 
 def test_buyer_sweeps_two_sellers_with_remainder(engine, book):
@@ -160,6 +171,10 @@ def test_buyer_sweeps_two_sellers_with_remainder(engine, book):
 
     assert len(trades) == 2
     assert sum(t.quantity for t in trades) == 1000
+    assert trades[0].quantity == 500  # A sells 500
+    assert trades[1].quantity == 500  # B sells 500
+    assert trades[0].sell_order_id == a.id  # A (earlier) fills before B
+    assert trades[1].sell_order_id == b.id
     assert a.status is OrderStatus.FILLED
     assert b.status is OrderStatus.FILLED
     assert c.status is OrderStatus.PARTIALLY_FILLED
@@ -168,6 +183,8 @@ def test_buyer_sweeps_two_sellers_with_remainder(engine, book):
 
 
 # --- Spec example: chronological priority breaks price ties -------------------
+# PDF: "If both A and B want to sell 1000 at $10 and C wants to buy 1000 at $10,
+#       whoever submitted their order first between A and B would get executed."
 
 
 def test_chronological_priority_earliest_fills_first(engine, book):
@@ -247,6 +264,31 @@ def test_naive_expires_at_does_not_crash_matching(engine, book):
 
 
 # --- Invariants ---------------------------------------------------------------
+
+
+def test_order_carries_all_required_spec_fields():
+    # PDF: an order should at least contain a broker identifier, the owner's
+    # document number, the order type (bid/ask), the validity instant, the
+    # stock symbol, the submitted value, and the quantity. Submitting also
+    # returns an identifier.
+    order = Order(
+        broker_id="broker-9",
+        owner_document="123.456.789-00",
+        side=Side.ASK,
+        symbol="AAPL",
+        price=Decimal("12.34"),
+        quantity=250,
+        expires_at=FAR_FUTURE,
+    )
+
+    assert order.broker_id == "broker-9"
+    assert order.owner_document == "123.456.789-00"
+    assert order.side is Side.ASK
+    assert order.expires_at == FAR_FUTURE
+    assert order.symbol == "AAPL"
+    assert order.price == Decimal("12.34")
+    assert order.quantity == 250
+    assert order.id  # identifier returned to the broker
 
 
 def test_order_rejects_non_positive_quantity():
