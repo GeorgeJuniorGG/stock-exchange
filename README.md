@@ -12,8 +12,9 @@ Implemented exactly as specified:
 - **Execution price:** always the ask (seller) price. When a buyer bids above
   the ask, the buyer gets price improvement.
 - **Price-time priority:** best price first; ties broken by earliest submission.
-- **Partial fills:** each match trades the smaller of the two remaining
-  quantities; the remainder keeps resting.
+- **Partial fills:** each match trades the smaller of the bid's and the ask's
+  quantities; whichever order has quantity left over keeps it open for later
+  matches (sell 1000 meets buy 400 → 400 trade, the sell keeps 600 resting).
 - **Expiration (lazy):** an order past its validity instant is never matched.
   Expired resting orders are marked `EXPIRED` when encountered; an order that is
   already expired on arrival trades nothing.
